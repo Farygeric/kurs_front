@@ -1,0 +1,14 @@
+{
+    "proposals": [
+    {
+      "id": 1,
+      "name": "Имя отправителя",
+      "email": "sender@example.com",
+      "subject": "Деловое предложение",
+      "message": "Предлогаем вам инвистиции в размере 1000 рублей",
+      "file_src": "/files/file_1",
+      "status": "новый",
+      "privacy_agreement": true
+    }
+  ]
+}

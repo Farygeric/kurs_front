@@ -1,0 +1,21 @@
+{
+  "games": [
+    {
+      "id": 1,
+      "name": "Starlight Drift",
+      "main_image": "images/games/game1/main.jpg",
+      "game_images": [
+        "images/games/game1/screen1.jpg",
+        "images/games/game1/screen2.jpg"
+      ],
+      "platforms": ["PC"],
+      "genres": ["Гонки", "RPG"],
+      "trailer_link": "https://www.youtube.com/watch?v=zjC2__TnWww",
+      "about_game": "Starlight Drift — это футуристический аркадный гонщик...",
+      "links": {
+        "steam": "https://store.steampowered.com/app/123",
+        "googlePlay": "https://play.google.com/store"
+      }
+    }
+  ]
+}

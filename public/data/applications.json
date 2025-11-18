@@ -1,0 +1,14 @@
+{
+  "applications": [
+    {
+      "id": 1,
+      "vacancy_id": 1,
+      "name": "Anton",
+      "email": "candidate@example.com",
+      "phone": "+79991234567",
+      "message": "Мне очень сильно хочется у вас работать дайте работу пожалуйста",
+      "resume": "files/resumes/candidate1.pdf",
+      "privacy_agreement": true
+    }
+  ]
+}

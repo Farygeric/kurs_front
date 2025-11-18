@@ -1,0 +1,28 @@
+{
+  "admins": [
+    {
+      "id": 1,
+      "login": "admin",
+      "password": "123123",
+      "role": "admin"
+    },
+    {
+      "id": 2,
+      "login": "hr",
+      "password": "123123",
+      "role": "hr"
+    },
+    {
+      "id": 3,
+      "login": "tech",
+      "password": "123123",
+      "role": "tech"
+    },
+    {
+      "id": 4,
+      "login": "manager",
+      "password": "123123",
+      "role": "manager"
+    }
+  ]
+}
