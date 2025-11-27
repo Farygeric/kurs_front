@@ -37,7 +37,6 @@ body {
   overflow-x: hidden; 
 }
 
-/* Убираем лишние стили с body */
 body {
   margin: 0;
   padding: 0;

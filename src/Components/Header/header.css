@@ -62,3 +62,36 @@
     display: none;
   }
 }
+
+.mobile-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: block;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 0;
+    border-top: 1px solid #eee;
+  }
+
+  .mobile-nav-link {
+    padding: 8px 16px;
+    text-decoration: none;
+    color: inherit;
+    font-weight: 500;
+  }
+}

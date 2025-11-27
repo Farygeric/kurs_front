@@ -1,19 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
 
-:root {
-  --color-bg: #0f0f1a;
-  --color-bg-light: #0c0c14;
-  --color-bg-card: #141424;
-  --color-border: #2a2a3a;
-  --color-text: #f0f0f0;
-  --color-text-secondary: #b0b0b0;
-  --color-primary: #00a2ff;
-  --color-secondary: #8a2be2;
-  --color-accent: #00ff88;
-  --color-mission: #00a2ff;
-  --color-vision: #8a2be2;
-  --color-history: #00ff88;
-}
 
 main{
   width: 100%;
@@ -25,14 +11,12 @@ main{
   align-items: center;
   width: 100%;
   max-width: 1440px;
-  padding: 0 3rem;
   margin: 0 auto;
   font-family: 'Montserrat', sans-serif;
   background-color: var(--color-bg);
   color: var(--color-text);
 }
 
-/* Hero */
 .about-hero {
   width: 100%;
   padding: 4rem 0 2rem;
@@ -49,7 +33,6 @@ main{
   color: transparent;
 }
 
-/* Секции: Миссия / Видение */
 .section-header {
   display: flex;
   align-items: center;
@@ -104,7 +87,7 @@ main{
 }
 
 .mission-section {
-  max-width: 700px;
+  width: 100%;
   padding: 4rem 0;
   position: relative;
 }
@@ -143,7 +126,6 @@ main{
   background: var(--color-vision);
 }
 
-/* Modern Timeline — с адаптивностью */
 .history-section {
   width: 100vw;
   padding: 5rem 0 4rem;
@@ -155,7 +137,6 @@ main{
   position: relative;
 }
 
-/* Ваша основная стилизация — для десктопа ≥768px */
 .modern-timeline::before {
   content: '';
   position: absolute;
@@ -237,7 +218,7 @@ main{
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
-    padding-left: 52px; /* смещение, чтобы контент не наезжал на линию */
+    padding-left: 52px;
     position: relative;
   }
 
@@ -313,7 +294,6 @@ main{
   }
 }
 
-/* Команда */
 
 .container-team {
   display: flex;
@@ -405,7 +385,6 @@ main{
   font-size: 1.2rem;
 }
 
-/* CTA */
 .cta-section {
   width: 100%;
   padding: 5rem 0;
@@ -437,7 +416,6 @@ main{
   line-height: 1.6;
 }
 
-/* Кнопки */
 .btn {
   padding: 0.75rem 1.75rem;
   border-radius: 1.5rem;
@@ -453,9 +431,10 @@ main{
 
 .btn-primary {
   background: linear-gradient(to right, var(--color-primary), #0077cc);
-  color: white;
+  color: var(--color-text);
 }
 .btn-primary:hover {
+  color: var(--color-text) !important;
   opacity: 0.9;
   box-shadow: 0 6px 20px rgba(5, 28, 41, 0.4);
 }
@@ -465,7 +444,6 @@ main{
   font-size: 1.1rem;
 }
 
-/* Общие медиа-запросы */
 @media (max-width: 768px) {
   .departments-grid {
     grid-template-columns: 1fr;

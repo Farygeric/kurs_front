@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Mail, Phone, MapPin, FileText, X, File, Image as ImageIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import './ContactsPage.css';
-import {createProposal} from '../../DataApi.js';
+import { createProposal } from '../../api/proposals.js';
 
 export default function ContactsPage() {
   const [formData, setFormData] = useState({
@@ -14,31 +14,23 @@ export default function ContactsPage() {
     privacy_agreement: false,
   });
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleInputChange = (e) => {
     const { name, type, value, checked, files } = e.target;
+    
     if (type === 'file') {
       const file = files[0];
-      setFormData((prev) => ({ ...prev, [name]: file }));
+      setFormData(prev => ({ ...prev, file: file || null }));
     } else if (type === 'checkbox') {
-      setFormData((prev) => ({ ...prev, [name]: checked }));
+      setFormData(prev => ({ ...prev, [name]: checked }));
     } else {
-      setFormData((prev) => ({ ...prev, [name]: value }));
+      setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
 
   const removeFile = () => {
-    setFormData((prev) => ({ ...prev, file: null }));
-  };
-  
-  const normalizedData = {
-    ...formData,
-    name: formData.name.trim()
-      ? formData.name.trim().charAt(0).toUpperCase() + formData.name.trim().slice(1).toLowerCase()
-      : '',
-    email: formData.email.trim(),
-    subject: (formData.subject || '').trim(),
-    message: (formData.message || '').trim(),
+    setFormData(prev => ({ ...prev, file: null }));
   };
 
   const validate = () => {
@@ -62,29 +54,23 @@ export default function ContactsPage() {
     if (formData.subject && formData.subject.length > 100) {
       newErrors.subject = 'Максимум 100 символов';
     }
+    
     if (formData.message && formData.message.length > 200) {
       newErrors.message = 'Максимум 200 символов';
     }
 
-    // Файл
     if (formData.file) {
-      const allowedTypes = [
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'image/jpeg',
-        'image/png',
-        'image/webp',
-      ];
-      const maxSize = 5 * 1024 * 1024; // 5MB
+      const allowedExtensions = ['pdf', 'doc', 'docx', 'zip', 'rar'];
+      const fileExtension = formData.file.name.split('.').pop().toLowerCase();
+      const maxSize = 20 * 1024 * 1024;
 
-      if (!allowedTypes.includes(formData.file.type)) {
-        newErrors.file = 'Разрешены только .doc, .docx, .jpg, .png, .webp';
+      if (!allowedExtensions.includes(fileExtension)) {
+        newErrors.file = 'Разрешены только .pdf, .doc, .docx, .zip, .rar';
       } else if (formData.file.size > maxSize) {
-        newErrors.file = 'Файл не должен превышать 5 МБ';
+        newErrors.file = 'Файл не должен превышать 20 МБ';
       }
     }
 
-    // Согласие
     if (!formData.privacy_agreement) {
       newErrors.privacy_agreement = 'Необходимо согласие на обработку данных';
     }
@@ -94,22 +80,32 @@ export default function ContactsPage() {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  setFormData(normalizedData);
-  if (validate()) {
+    e.preventDefault();
+    
+    if (!validate()) {
+      return;
+    }
+    
+    setIsSubmitting(true);
+    
     try {
-      // Подготавливаем данные без Blob-файла (оставляем только файл для API-логики)
-      const dataToSave = {
-        name: formData.name,
-        email: formData.email,
-        subject: formData.subject,
-        message: formData.message,
-        file: formData.file,  
-        privacy_agreement: formData.privacy_agreement,
-      };
-      await createProposal(dataToSave);
+      const formDataToSend = new FormData();
+      
+      formDataToSend.append('name', formData.name.trim());
+      formDataToSend.append('email', formData.email.trim());
+      formDataToSend.append('subject', formData.subject.trim() || '');
+      formDataToSend.append('message', formData.message.trim() || '');
+      
+      formDataToSend.append('privacy_agreement', formData.privacy_agreement ? '1' : '0');
+      
+      if (formData.file) {
+        formDataToSend.append('attachment', formData.file);
+      }
 
-      alert('Форма успешно отправлена!');
+      await createProposal(formDataToSend); 
+
+      alert('✔ Форма успешно отправлена!\nМы ответим вам в течение 2 рабочих дней.');
+      
       setFormData({
         name: '',
         email: '',
@@ -118,15 +114,24 @@ export default function ContactsPage() {
         file: null,
         privacy_agreement: false,
       });
+      setErrors({});
+      
     } catch (err) {
-      console.error('Ошибка сохранения:', err);
-      alert('Не удалось сохранить форму. Попробуйте позже.');
+      console.error('Ошибка отправки:', err);
+      
+      let errorMsg = '❌ Не удалось отправить форму. Попробуйте позже.';
+      if (err.message.includes('422')) {
+        errorMsg = '❌ Пожалуйста, проверьте правильность заполнения полей.';
+      } else if (err.message.includes('413')) {
+        errorMsg = '❌ Файл слишком большой. Максимальный размер - 20 МБ.';
+      }
+      
+      alert(errorMsg);
+    } finally {
+      setIsSubmitting(false);
     }
-  }
-};
+  };
 
-
-  // Функция для отображения превью
   const renderFilePreview = () => {
     if (!formData.file) return null;
 
@@ -140,6 +145,7 @@ export default function ContactsPage() {
         ) : (
           <div className="contact-file-placeholder">
             <File size={24} />
+            <div className="file-type">{file.name.split('.').pop().toUpperCase()}</div>
           </div>
         )}
         <button
@@ -148,9 +154,12 @@ export default function ContactsPage() {
           className="contact-remove-file"
           aria-label="Удалить файл"
         >
-          x
+          <X size={16} />
         </button>
         <div className="contact-file-name">{file.name}</div>
+        <div className="contact-file-size">
+          {(file.size / 1024).toFixed(1)} КБ
+        </div>
       </div>
     );
   };
@@ -214,7 +223,7 @@ export default function ContactsPage() {
 
       <section className="contact-form-section">
         <div className="container">
-          <h2 className="section-title">Напишите нам</h2>
+          <h2 className="section-title-contacts">Напишите нам</h2>
           <p className="form-intro">
             Заполните форму, и мы ответим в течение 2 рабочих дней.
           </p>
@@ -222,45 +231,57 @@ export default function ContactsPage() {
           <form className="contact-form" onSubmit={handleSubmit}>
             <div className="form-row">
               <div className="form-group">
-                <label>Имя *</label>
+                <label htmlFor="name">Имя *</label>
                 <input
+                  id="name"
                   type="text"
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
+                  disabled={isSubmitting}
+                  placeholder="Ваше имя"
                 />
                 {errors.name && <span className="error">{errors.name}</span>}
               </div>
               <div className="form-group">
-                <label>Email *</label>
+                <label htmlFor="email">Email *</label>
                 <input
+                  id="email"
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleInputChange}
+                  disabled={isSubmitting}
+                  placeholder="Ваш email"
                 />
                 {errors.email && <span className="error">{errors.email}</span>}
               </div>
             </div>
 
             <div className="form-group">
-              <label>Тема обращения</label>
+              <label htmlFor="subject">Тема обращения</label>
               <input
+                id="subject"
                 type="text"
                 name="subject"
                 value={formData.subject}
                 onChange={handleInputChange}
+                disabled={isSubmitting}
+                placeholder="Тема вашего сообщения"
               />
               {errors.subject && <span className="error">{errors.subject}</span>}
             </div>
 
             <div className="form-group">
-              <label>Сообщение</label>
+              <label htmlFor="message">Сообщение</label>
               <textarea
+                id="message"
                 name="message"
                 value={formData.message}
                 onChange={handleInputChange}
+                disabled={isSubmitting}
                 rows="5"
+                placeholder="Расскажите подробнее о вашем запросе..."
               ></textarea>
               <span className="char-counter">
                 {formData.message.length} / 200
@@ -269,18 +290,20 @@ export default function ContactsPage() {
             </div>
 
             <div className="form-group file-upload">
-              <label >Прикрепить файл (.doc, .docx, .jpg, .png, до 5 МБ)
+              <label className="file-label">
+                <span>📎 Прикрепить файл (.pdf, .doc, .docx, .zip, .rar, до 20 МБ)</span>
                 <input
-                className='file-ipnut'
-                type="file"
-                name="file"
-                accept=".doc,.docx,.jpg,.jpeg,.png,.webp"
-                onChange={handleInputChange}
-              />
+                  id="file"
+                  type="file"
+                  name="file"
+                  accept=".pdf,.doc,.docx,.zip,.rar"
+                  onChange={handleInputChange}
+                  disabled={isSubmitting}
+                />
               </label>
               
               {errors.file && <span className="error">{errors.file}</span>}
-              <span className="file-hint">Макс. размер: 5 МБ</span>
+              <span className="file-hint">Макс. размер: 20 МБ</span>
 
               {renderFilePreview()}
             </div>
@@ -293,20 +316,25 @@ export default function ContactsPage() {
                   name="privacy_agreement"
                   checked={formData.privacy_agreement}
                   onChange={handleInputChange}
-                  />
+                  disabled={isSubmitting}
+                />
                 <label htmlFor="consent" className='contacts-consent'>
-                Согласен на обработку персональных данных *
+                  Согласен на обработку персональных данных *
                 </label>
               </div>
               {errors.privacy_agreement && (
-                <span className="error" style={{ display: 'block', marginTop: '0.5rem' }}>
+                <span className="error">
                   {errors.privacy_agreement}
                 </span>
               )}
             </div>
 
-            <button type="submit" className="be btn btn-primary contacts-button">
-              Отправить
+            <button 
+              type="submit" 
+              className="btn btn-primary contacts-button"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Отправка...' : 'Отправить сообщение'}
             </button>
           </form>
         </div>

@@ -2,8 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
 import './gamesPage.css';
-
-import { getGames } from '../../DataApi.js';
+import { getGames } from '../../api/games.js';
 
 export default function GamePage() {
   const { id } = useParams();
@@ -59,107 +58,123 @@ export default function GamePage() {
   const cleanTrailerUrl = (url) => {
     const u = (url || '').trim();
     if (!u) return '';
-    if (u.includes('youtube.com/watch?v=')) {
-      const v = u.split('v=')[1]?.split('&')[0];
-      return `https://www.youtube.com/embed/${v}`;
+
+    const clean = u.replace(/\s+/g, '');
+
+    if (clean.includes('youtube.com/watch?v=')) {
+      const v = clean.split('v=')[1]?.split('&')[0];
+      return v ? `https://www.youtube.com/embed/${v}` : ''; 
     }
-    if (u.includes('youtu.be/')) {
-      const v = u.split('youtu.be/')[1]?.split('?')[0];
-      return `https://www.youtube.com/embed/${v}`;
+    if (clean.includes('youtu.be/')) {
+      const v = clean.split('youtu.be/')[1]?.split('?')[0];
+      return v ? `https://www.youtube.com/embed/${v}` : ''; 
     }
-    return u.includes('embed') ? u : '';
+    if (clean.includes('/embed/')) {
+      return clean;
+    }
+    return `https://www.youtube.com/embed/${clean}`;
   };
 
   const trailerEmbed = cleanTrailerUrl(game.trailer_link);
+  const getLinkByLabel = (label) => {
+    return game.links?.find(link => 
+      link.label?.toLowerCase().includes(label.toLowerCase()) ||
+      link.url?.toLowerCase().includes(label.toLowerCase())
+    );
+  };
+
+  const steamLink = getLinkByLabel('steam');
+  const googlePlayLink = getLinkByLabel('google') || getLinkByLabel('play');
+  const appStoreLink = getLinkByLabel('app') || getLinkByLabel('store');
 
   return (
     <div className="game-page">
-      {/* Hero Section — обновлён: жанры под описанием */}
       <section className="game-hero">
         <div className="game-hero-content">
           <div className="game-hero-text">
             <h1 className="game-hero-title">{game.name}</h1>
-            
-            {/* Описание */}
             <p className="game-hero-desc">{game.about_game}</p>
 
-            {/* Жанры — прямо под описанием */}
             {game.genres && game.genres.length > 0 && (
               <div className="game-hero-genres">
                 <strong>Жанры:</strong> {game.genres.join(', ')}
               </div>
             )}
 
-            {/* Кнопки магазинов — умные и адаптивные */}
             <div className="game-hero-links">
-              {game.platforms?.includes('PC') && game.links?.steam ? (
+              {game.platforms?.includes('PC') && steamLink ? (
                 <a
-                  href={game.links.steam.trim()}
+                  href={steamLink.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-primary"
                 >
-                  🎮 В Steam
+                  В Steam
                 </a>
               ) : game.platforms?.includes('PC') ? (
                 <span className="btn btn-disabled" title="Скоро в Steam">
-                  🎮 Скоро в Steam
+                  Скоро в Steam
                 </span>
               ) : null}
 
-              {game.platforms?.includes('Mobile') && game.links?.googlePlay ? (
-                <a
-                  href={game.links.googlePlay.trim()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary"
-                >
-                  🛒 Google Play
-                </a>
-              ) : game.platforms?.includes('Mobile') && game.links?.appStore ? (
-                <a
-                  href={game.links.appStore.trim()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary"
-                >
-                  📱 App Store
-                </a>
+              {game.platforms.includes('Mobile') && (googlePlayLink || appStoreLink) ? (
+                googlePlayLink ? (
+                  <a
+                    href={googlePlayLink.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                  >
+                    Google Play
+                  </a>
+                ) : appStoreLink ? (
+                  <a
+                    href={appStoreLink.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                  >
+                    App Store
+                  </a>
+                ) : null
               ) : game.platforms?.includes('Mobile') ? (
                 <span className="btn btn-disabled" title="Скоро на мобильных">
-                  📱 Скоро на мобильных
+                  Скоро на мобильных
                 </span>
               ) : null}
             </div>
           </div>
           <div className="game-hero-image">
             <img 
-              src={game.main_image || 'https://placehold.co/600x400/1a1a2a/666?text=No+Cover'}
+              src={game.main_image?.url || 'https://placehold.co/600x400/1a1a2a/666?text=No+Cover'}
               alt={game.name}
-              onError={(e) => { e.target.src = 'https://placehold.co/600x400/1a1a2a/666?text=No+Cover'; }}
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = 'https://placehold.co/600x400/1a1a2a/666?text=No+Cover';
+              }}
             />
           </div>
         </div>
       </section>
 
-      {/* Media Gallery */}
       <section className="media-gallery" id="media">
-        <div className="container">
-          {/* Screenshots */}
-          {game.game_images && game.game_images.length > 0 && (
+        <div className="games-container"> 
+          {game.screenshots && game.screenshots.length > 0 && (
             <>
               <h3 className="media-title">Скриншоты</h3>
               <div className="screenshots-grid">
-                {game.game_images.map((url, i) => (
+                {game.screenshots.map((screen, i) => (
                   <motion.div
-                    key={i}
-                    whileHover={{ scale: 1.03, y: -5 }}
+                    key={screen.id || i}
                     className="screenshot-item"
                   >
                     <img 
-                      src={url} 
-                      alt={`Скриншот ${i + 1}`} 
-                      onError={(e) => { e.target.src = 'https://placehold.co/300x200/1a1a2a/444?text=Broken'; }}
+                      src={screen.url}
+                      alt={`Скриншот ${i + 1}`}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'https://placehold.co/300x200/1a1a2a/444?text=Broken';
+                      }}
                     />
                   </motion.div>
                 ))}
@@ -167,7 +182,6 @@ export default function GamePage() {
             </>
           )}
 
-          {/* Trailer */}
           {trailerEmbed && (
             <div ref={trailerRef} className="trailer-section">
               <h3 className="media-title">Трейлер</h3>
@@ -175,27 +189,12 @@ export default function GamePage() {
                 <iframe
                   src={`${trailerEmbed}?autoplay=${isTrailerVisible ? 1 : 0}&mute=1&rel=0`}
                   title="Трейлер игры"
-                  frameBorder="0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 ></iframe>
               </div>
             </div>
           )}
-        </div>
-      </section>
-
-      {/* Share */}
-      <section className="share-section">
-        <div className="container">
-          <p>Расскажите друзьям:</p>
-          <div className="share-buttons">
-            {['𝕏', '💬', '🎮'].map((icon, i) => (
-              <button key={i} className="share-btn" aria-label={`Поделиться в ${icon}`}>
-                {icon}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
     </div>

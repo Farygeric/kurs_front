@@ -7,7 +7,6 @@
   font-family: 'Montserrat', sans-serif;
 }
 
-/* Sidebar */
 .admin-sidebar {
   height: 100%;
   width: 240px;
@@ -53,7 +52,6 @@
   font-weight: 600;
 }
 
-/* Main Content */
 .admin-main {
   flex: 1;
   overflow-y: auto;
@@ -80,7 +78,6 @@
   color: #ffffff;
 }
 
-/* Buttons */
 .btn {
   padding: 10px 20px;
   border: none;
@@ -101,17 +98,8 @@
   transform: translateY(-1px);
 }
 
-.btn-secondary {
-  background: #246fb0;
-  color: #f0f0f0;
-}
-
-.btn-secondary:hover {
-  background: #184a75;
-}
-
 .td-settings{
-  display: flex;
+  width: 5%;  
 }
 
 .btn-icon {
@@ -130,11 +118,10 @@
 }
 
 .btn-icon:hover {
-  background: #00a2ff;
+  background: #32324e;
   color: white;
 }
 
-/* Forms */
 .admin-form-card {
   
   background: #1a1a2a;
@@ -199,15 +186,17 @@
 
 .add-department {
   display: flex;
+  align-items: center;
   gap: 8px;
   margin-top: 8px;
 }
-
+.add-department button{
+  background-color: #353552 !important;
+}
 .add-department input {
   flex: 1;
 }
 
-/* Actions */
 .form-actions {
   display: flex;
   gap: 12px;
@@ -215,7 +204,6 @@
   margin-top: 20px;
 }
 
-/* Tables */
 .admin-list h3 {
   font-size: 1.3rem;
   margin-bottom: 16px;
@@ -253,25 +241,14 @@
   border-radius: 4px;
   background: #333;
   color: white;
-  border: 1px solid #555;
+  border: 1px solid #363655;
 }
 
-.status-новый {
-  color: #ffcc00;
-  background-color: #333;
+.status{
+  color: #f0f0f0 !important;
+  background-color: #25253a !important;
 }
 
-.status-в\ работе {
-  color: #00a2ff;
-  background-color: #333;
-}
-
-.status-закрыт {
-  color: #00ff88;
-  background-color: #333;
-}
-
-/* Responsive */
 @media (max-width: 768px) {
   .admin-panel {
     flex-direction: column;
@@ -305,7 +282,6 @@
   }
 }
 
-/* Login Screen */
 .admin-login-wrapper {
   display: flex;
   align-items: center;
@@ -359,7 +335,6 @@
   font-family: monospace;
 }
 
-/* Logout button in sidebar */
 .admin-logout {
   margin-top: auto;
   padding: 20px;
@@ -381,13 +356,14 @@
   top: 0;
   left: 0;
   opacity: 0;
-  width: 100%;
   position: absolute;
   cursor: pointer;
   z-index: 2;
+  max-width: 16%;
 }
 
 .file-label {
+  max-width: 100%;
   display: inline-block;
   padding: 10px 16px;
   background: #25253a;
@@ -435,7 +411,10 @@
 }
 
 .screen-thumb {
-  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vh;
   flex: 1 1 calc(33% - 10px);
   min-width: 100px;
 }
@@ -468,4 +447,128 @@
   height: 80px;
   object-fit: cover;
   border-radius: 4px;
+}
+
+.list-item-row {
+  display: flex;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.list-item-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-right: 8px;
+}
+
+.remove-item {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #ff4d4f;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.remove-item:hover {
+  background-color: #ff7875;
+}
+
+.remove-item:disabled {
+  background-color: #d9d9d9;
+  cursor: not-allowed;
+}
+
+.btn-add-item {
+  background-color: #25253a;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.2s;
+}
+
+.btn-add-item:hover {
+  background-color: #32324e;
+}
+
+.form-group .btn-add-item {
+  display: block;
+  width: fit-content;
+}
+
+
+.loading-spinner {
+  text-align: center;
+  font-size: 2rem;
+  margin: 2rem 0;
+}
+
+.btn-download{
+  margin: 0 !important;
+  padding: 0.5rem 1rem !important;
+}
+
+
+.filter-section{
+  display: flex;
+  border-radius: 10px;
+  background-color: #1a1a2a;
+  padding: 0.5rem 1rem;
+}
+
+.filter-section div{
+  padding: 5px 10px;
+}
+
+.form_login{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.form_login div{
+  width: 100%;
+}
+
+.model-vacancy-content{
+  background: #1a1a2a;
+  border-radius: 1rem;
+  width: 50vw;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  top: -20%;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.modal-vacancy-close {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  border: none;
+  color: var(--color-text);
+  font-size: 1.5rem;
+  background: #282840;
+  cursor: pointer;
+  padding: 0 !important;
+  width: 5%;
+  height: auto;
+}
+
+.section-title {
+  font-size: 2rem;
+  text-align: left !important;
+  margin-bottom: 1rem;
 }

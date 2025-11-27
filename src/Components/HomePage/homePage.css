@@ -3,7 +3,6 @@
   overflow-x: hidden;
 }
 
-/* home-hero Section */
 .home-hero {
   display: flex;
   justify-content: center;
@@ -22,8 +21,13 @@
 }
 
 .home-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2vh;
   max-width: 1440px;
   padding: 0 3rem;
+  width: 100%;
 }
 
 .home-hero-title {
@@ -65,7 +69,6 @@
   }
 }
 
-/* Stats Section */
 .stats {
   width: 100vw;
   max-width: 1440px;
@@ -111,7 +114,6 @@
   }
 }
 
-/* Projects Section */
 .projects {
   display: flex;
   justify-content: center;
@@ -124,11 +126,14 @@
   font-weight: 700;
 }
 .projects-grid {
+  width: 100%;
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.5rem;
 }
 .project-card {
+  width: 100%;
+  height: auto;
   background-color: #141424;
   border-radius: 1rem;
   overflow: hidden;
@@ -140,6 +145,7 @@
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 .project-image {
+  object-fit: cover;
   height: 12rem;
   overflow: hidden;
 }
@@ -149,7 +155,8 @@
   object-fit: cover;
 }
 .project-content {
-  height: 20rem;
+  max-height: 20rem;
+  gap: 1vh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -157,6 +164,7 @@
 }
 .project-header {
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 0.75rem;
@@ -165,6 +173,7 @@
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0;
+  padding-bottom: 1rem;
 }
 .platform-badges {
   display: flex;
@@ -187,27 +196,27 @@
   font-size: 0.9rem;
 }
 .project-link {
+  width: 20%;
   color: #00a2ff;
   font-weight: 600;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
+  transition: all 0.5s;
 }
 .project-link:hover {
-  text-decoration: underline;
+  color: #1c5c82;
 }
 @media (min-width: 768px) {
   .projects {
     padding: 4rem 0;
   }
-  .projects-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 @media (min-width: 1024px) {
   .projects-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
   .project-image {
     height: 14rem;
@@ -217,7 +226,6 @@
   }
 }
 
-/* Values Section */
 .values {
   display: flex;
   justify-content: center;
@@ -289,7 +297,6 @@
   }
 }
 
-/* Hiring Section */
 .hiring {
   display: flex;
   justify-content: center;

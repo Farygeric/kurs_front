@@ -2,13 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Users, Code, Megaphone, Settings, ChevronDown, MapPin, Calendar, Briefcase } from 'lucide-react';
 import { motion } from 'framer-motion';
 import './careersPage.css';
-
-// ✅ Импорт API
-import {
-  getVacancies,
-  getDepartments,
-  createApplication
-} from '../../DataApi.js'; // ← путь: ../ если CareersPage.jsx в src/pages/
+import { createApplication } from '../../api/applications.js';
+import { getVacancies } from '../../api/vacancies.js'; 
+import { getDepartments } from '../../api/departments.js';
 
 export default function CareersPage() {
   const [vacancies, setVacancies] = useState([]);
@@ -19,7 +15,6 @@ export default function CareersPage() {
   const [selectedVacancy, setSelectedVacancy] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
-  // ✅ Загрузка данных
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -27,12 +22,12 @@ export default function CareersPage() {
           getVacancies(),
           getDepartments()
         ]);
-        
-        // Формируем список фильтров: "Все" + названия отделов
+            console.log('Vacancies:', vacs);
+    console.log('First vacancy responsibilities:', vacs[0]?.responsibilities);
         const filterNames = ['Все', ...deps.map(d => d.name)];
-        setDepartments(deps); // все отделы для поиска по ID
+        setDepartments(deps); 
         setVacancies(vacs);
-        setActiveFilter('Все'); // сброс фильтра при загрузке
+        setActiveFilter('Все'); 
       } catch (err) {
         console.error('Ошибка загрузки вакансий:', err);
       } finally {
@@ -42,7 +37,6 @@ export default function CareersPage() {
     loadData();
   }, []);
 
-  // ✅ Фильтрация
   const filteredVacancies = activeFilter === "Все" 
     ? vacancies 
     : vacancies.filter(v => {
@@ -50,7 +44,6 @@ export default function CareersPage() {
         return dept?.name === activeFilter;
       });
 
-  // ✅ Модалка и overflow
   useEffect(() => {
     if (isFormOpen) {
       document.body.style.overflow = 'hidden';
@@ -67,7 +60,6 @@ export default function CareersPage() {
     setIsFormOpen(true);
   };
 
-  // ✅ Управление формой
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -90,70 +82,66 @@ export default function CareersPage() {
     setFormData(prev => ({ ...prev, message: value }));
   };
 
-  // ✅ Отправка отклика
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!formData.privacy_agreement) {
-      alert('Необходимо согласие на обработку персональных данных');
-      return;
+  e.preventDefault();
+  
+  if (!formData.privacy_agreement) {
+    alert('Необходимо согласие на обработку персональных данных');
+    return;
+  }
+
+  if (!selectedVacancy?.id) {
+    alert('Ошибка: вакансия не выбрана');
+    return;
+  }
+
+  if (!formData.resume) {
+    alert('Прикрепите резюме (PDF/DOC/DOCX)');
+    return;
+  }
+
+  if (formData.resume.size > 5 * 1024 * 1024) {
+    alert('Файл резюме не должен превышать 5 МБ');
+    return;
+  }
+
+  const uploadData = new FormData();
+  uploadData.append('name', formData.name.trim());
+  uploadData.append('email', formData.email.trim());
+  if (formData.phone) {
+    uploadData.append('phone', formData.phone.replace(/\D/g, ''));
+  }
+  if (formData.message) {
+    uploadData.append('message', formData.message.trim());
+  }
+  uploadData.append('privacy_agreement', formData.privacy_agreement ? true : false);
+  uploadData.append('resume', formData.resume); 
+
+  try {
+    await createApplication(selectedVacancy.id, uploadData);
+
+    alert('✔ Отклик успешно отправлен!\nМы свяжемся с вами в ближайшее время.');
+    setIsFormOpen(false);
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      message: '',
+      resume: null,
+      privacy_agreement: false
+    });
+
+  } catch (err) {
+    console.error('Ошибка отправки отклика:', err);
+    let msg = '❌ Ошибка отправки. Попробуйте позже.';
+    if (err.message.includes('422')) {
+      msg = '❌ Проверьте правильность email и формат резюме (PDF/DOC/DOCX).';
+    } else if (err.message.includes('413')) {
+      msg = '❌ Файл резюме слишком большой (макс. 5 МБ).';
     }
-
-    if (!selectedVacancy || !selectedVacancy.id) {
-      alert('Ошибка: вакансия не выбрана');
-      return;
-    }
-
-    if (!formData.resume) {
-      alert('Прикрепите резюме (PDF/DOC/DOCX)');
-      return;
-    }
-
-    if (formData.resume.size > 5 * 1024 * 1024) {
-      alert('Файл резюме не должен превышать 5 МБ');
-      return;
-    }
-
-    try {
-      // Mock-загрузка: генерируем путь, как в DataApi
-      const uploadFileMock = async (file) => {
-        const cleanName = file.name
-          .toLowerCase()
-          .replace(/\s+/g, '_')
-          .replace(/[^\w.-]/g, '');
-        return `files/resumes/${Date.now()}_${cleanName}`;
-      };
-
-      const resumePath = await uploadFileMock(formData.resume);
-
-      const applicationData = {
-        vacancy_id: selectedVacancy.id,
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        phone: formData.phone.replace(/\D/g, ''),
-        message: formData.message.trim(),
-        resume: resumePath,
-        privacy_agreement: true
-      };
-
-      await createApplication(applicationData);
-
-      alert('✅ Отклик успешно отправлен!\nМы свяжемся с вами в ближайшее время.');
-      setIsFormOpen(false);
-      setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        message: '',
-        resume: null,
-        privacy_agreement: false
-      });
-
-    } catch (err) {
-      console.error(err);
-      alert('❌ Ошибка отправки. Попробуйте позже.');
-    }
-  };
+    alert(msg);
+  }
+};
 
   if (loading) {
     return (
@@ -165,7 +153,6 @@ export default function CareersPage() {
 
   return (
     <div className="careers-page">
-      {/* Hero Section */}
       <section className="hero">
         <div className="container">
           <motion.h1
@@ -200,7 +187,6 @@ export default function CareersPage() {
         </div>
       </section>
 
-      {/* List of Vacancies */}
       <section className="vacancies-section">
         <div className="container">
           <div className="filters">
@@ -234,7 +220,7 @@ export default function CareersPage() {
                       </span>
                     </div>
                     <p className="vacancy-desc">
-                      {vacancy.responsibilities?.[0] || 'Обязанности уточняются'}
+                      {vacancy.responsibilities?.[0]?.text || 'Обязанности уточняются'}
                     </p>
                   </div>
                   <button 
@@ -252,7 +238,6 @@ export default function CareersPage() {
         </div>
       </section>
 
-      {/* Vacancy Modal + Form */}
       {isFormOpen && selectedVacancy && (
         <div className="modal-overlay" onClick={() => setIsFormOpen(false)}>
           <div className="modal-content" onClick={e => e.stopPropagation()}>
@@ -265,7 +250,7 @@ export default function CareersPage() {
                 <h3>Обязанности</h3>
                 <ul>
                   {selectedVacancy.responsibilities?.map((item, i) => (
-                    <li key={i}>• {item}</li>
+                    <li key={item.id}>• {item.text}</li>
                   )) || <li>Не указаны</li>}
                 </ul>
               </div>
@@ -273,7 +258,7 @@ export default function CareersPage() {
                 <h3>Требования</h3>
                 <ul>
                   {selectedVacancy.requirements?.map((item, i) => (
-                    <li key={i}>• {item}</li>
+                    <li key={item.id}>• {item.text}</li>
                   )) || <li>Не указаны</li>}
                 </ul>
               </div>
@@ -281,13 +266,12 @@ export default function CareersPage() {
                 <h3>Условия</h3>
                 <ul>
                   {selectedVacancy.conditions?.map((item, i) => (
-                    <li key={i}>• {item}</li>
+                    <li key={item.id}>• {item.text}</li>
                   )) || <li>Не указаны</li>}
                 </ul>
               </div>
             </div>
 
-            {/* Форма отклика */}
             <form className="application-form" onSubmit={handleSubmit}>
               <h3>Откликнуться</h3>
               

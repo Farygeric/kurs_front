@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Heart, Cpu, Lightbulb, Trophy } from 'lucide-react';
 import { motion } from 'framer-motion';
 import './homePage.css';
-
-import { getGames, getVacancies } from '../../DataApi.js';
+import {getVacancies } from '../../api/vacancies.js';
+import { getGames } from '../../api/games.js';
 
 const imageModules = import.meta.glob('./img/*.png', { eager: true });
 const images = {};
@@ -48,6 +48,7 @@ export default function HomePage() {
           getGames(),
           getVacancies()
         ]);
+        console.log('[DEBUG] Games from API:', loadedGames); 
         setGames(loadedGames);
         setVacanciesCount(loadedVacancies.length);
       } catch (err) {
@@ -65,7 +66,6 @@ export default function HomePage() {
 
   return (
     <div className="homepage">
-      {/* home-hero Section */}
       <section className="home-hero">
         <div className="home-container">
           <motion.h1 
@@ -96,7 +96,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Stats Section */}
       <section className="stats">
         <div className="stats-home-container">
             {stats.map((stat, i) => (
@@ -119,7 +118,6 @@ export default function HomePage() {
         </div>
       </section>
 
-       {/* Featured Projects — обновлённый блок */}
       <section className="projects">
         <div className="home-container">
           <h2 className="section-title">Важные проекты</h2>
@@ -136,7 +134,7 @@ export default function HomePage() {
                 >
                   <div className="project-image">
                     <img 
-                      src={game.main_image || images.dnftm} 
+                      src={game.main_image.url} 
                       alt={game.name} 
                       onError={(e) => { e.target.src = images.dnftm; }}
                     />
@@ -173,7 +171,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why Choose Us */}
       <section className="values">
         <div className="home-container">
           <h2 className="section-title">Почему выбирают нас</h2>
@@ -201,7 +198,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* We're Hiring — обновлённый блок */}
       {vacanciesCount > 0 && (
         <section className="hiring">
           <div className="home-container">

@@ -1,26 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
 
-:root {
-  --color-bg: #0f0f1a;
-  --color-bg-light: #0c0c14;
-  --color-bg-card: #141424;
-  --color-border: #2a2a3a;
-  --color-text: #f0f0f0;
-  --color-text-secondary: #b0b0b0;
-  --color-primary: #00a2ff;
-  --color-secondary: #8a2be2;
-  --color-accent: #00ff88;
-}
-
 .contacts-page {
   font-family: 'Montserrat', sans-serif;
   background-color: var(--color-bg);
   color: var(--color-text);
-  min-height: 100vh;
 }
 
 
-/* Hero */
 .hero {
   padding: 4rem 0 2rem;
   text-align: center;
@@ -43,7 +29,6 @@
   margin: 0 auto;
 }
 
-/* Contact Info */
 .contact-info {
   padding: 4rem 0;
   background-color: var(--color-bg-light);
@@ -96,12 +81,11 @@
   text-decoration: underline;
 }
 
-/* Contact Form */
 .contact-form-section {
   padding: 4rem 0;
 }
 
-.section-title {
+.section-title-contacts {
   font-size: 2rem;
   text-align: center;
   margin-bottom: 1rem;
@@ -208,7 +192,6 @@
   margin-top: 0.25rem;
 }
 
-/* Buttons */
 .btn {
   padding: 0.75rem 2rem;
   border-radius: 1.5rem;
@@ -233,7 +216,6 @@
   box-shadow: 0 6px 20px rgba(0, 162, 255, 0.4);
 }
 
-/* Responsive */
 @media (min-width: 768px) {
   .info-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -327,7 +309,6 @@
   background: #292929;
 }
 
-/* Responsive */
 @media (max-width: 767px) {
   .contact-file-preview {
     display: block;

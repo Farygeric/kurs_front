@@ -1,16 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
 
-:root {
-  --color-bg: #0f0f1a;
-  --color-bg-light: #0c0c14;
-  --color-bg-card: #141424;
-  --color-border: #2a2a3a;
-  --color-text: #f0f0f0;
-  --color-text-secondary: #b0b0b0;
-  --color-primary: #00a2ff;
-  --color-secondary: #8a2be2;
-  --color-accent: #00ff88;
-}
 
 .careers-page {
   width: 100vw;
@@ -19,12 +8,10 @@
   font-family: 'Montserrat', sans-serif;
   background-color: var(--color-bg);
   color: var(--color-text);
-  min-height: 100vh;
 }
 
 
 
-/* Hero */
 .hero {
   padding: 5rem 0;
   text-align: center;
@@ -79,7 +66,6 @@
   font-size: 0.95rem;
 }
 
-/* Filters */
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -109,9 +95,8 @@
   border-color: var(--color-primary);
 }
 
-/* Vacancies */
 .vacancies-section {
-  padding: 3rem 0 5rem;
+  padding: 1rem 0 5rem !important;
 }
 
 .vacancies-grid {
@@ -163,7 +148,6 @@
   line-height: 1.6;
 }
 
-/* Modal */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -231,7 +215,6 @@
   color: var(--color-text-secondary);
 }
 
-/* Application Form */
 .application-form {
   padding: 0 2rem 2rem;
   border-top: 1px solid var(--color-border);
@@ -384,12 +367,6 @@
   opacity: 0.9;
 }
 
-.btn-secondary {
-  background: linear-gradient(to right, var(--color-secondary), #6a1cb0);
-  color: white;
-}
-
-/* Responsive */
 @media (min-width: 768px) {
   .benefits-grid {
     grid-template-columns: repeat(3, 1fr);

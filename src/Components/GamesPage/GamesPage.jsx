@@ -1,13 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import './gamesPage.css';
-
-// ✅ Импорт API
-import { getGames } from '../../DataApi.js'; // ← путь может отличаться
-
-// Статичные списки (можно тоже из API, но пока хардкодим)
-const allPlatforms = ["PC", "Mobile"];
-const allGenres = ["Стратегия", "RPG", "Гонки", "Аркада", "Симулятор", "Приключения", "2D", "ММО", "Головоломка", "Симулятор"];
+import { getGames, getGameData } from '../../api/games.js'; 
 
 export default function GamesPage() {
   const [games, setGames] = useState([]);
@@ -15,18 +9,52 @@ export default function GamesPage() {
   const [selectedPlatforms, setSelectedPlatforms] = useState([]);
   const [selectedGenres, setSelectedGenres] = useState([]);
 
+  const [allPlatforms, setAllPlatforms] = useState([]);
+  const [allGenres, setAllGenres] = useState([]);
+
   useEffect(() => {
-    const loadGames = async () => {
+    let isMounted = true;
+
+    const loadData = async () => {
       try {
-        const data = await getGames();
-        setGames(data);
+        const [gamesData, gameMetadata] = await Promise.all([
+          getGames(),
+          getGameData()
+        ]);
+
+        if (isMounted) {
+          setGames(Array.isArray(gamesData) ? gamesData : []);
+          
+          setAllPlatforms(
+            Array.isArray(gameMetadata.platforms)
+              ? gameMetadata.platforms.map(p => p.name)  
+              : []
+          );
+          setAllGenres(
+            Array.isArray(gameMetadata.genres)
+              ? gameMetadata.genres.map(g => g.name)   
+              : []
+          );
+        }
       } catch (err) {
-        console.error('Ошибка загрузки игр:', err);
+        console.error('Ошибка загрузки данных:', err);
+        if (isMounted) {
+          setGames([]);
+          setAllPlatforms([]);
+          setAllGenres([]);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
-    loadGames();
+
+    loadData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const togglePlatform = (platform) => {
@@ -51,8 +79,6 @@ export default function GamesPage() {
     });
   }, [games, selectedPlatforms, selectedGenres]);
 
-
-
   if (loading) {
     return (
       <div className="games-page">
@@ -64,7 +90,7 @@ export default function GamesPage() {
   return (
     <div className="games-page">
       <section className="games-hero">
-        <div className="container">
+        <div className="games-container">
           <h1 className="section-title">Наши игры</h1>
           <p className="games-hero-subtitle">
             Исследуйте нашу вселенную проектов — от уютных инди-игр до масштабных стратегий.
@@ -124,24 +150,29 @@ export default function GamesPage() {
                   >
                     <div className="game-cover">
                       <img 
-                        src={game.main_image || 'https://placehold.co/600x400/1a1a2a/666?text=No+Cover'} 
-                        alt={game.name} 
-                        onError={(e) => { e.target.src = 'https://placehold.co/600x400/1a1a2a/666?text=No+Cover'; }}
+                        src={game.main_image?.url || 'https://placehold.co/600x400/1a1a2a/666?text=No+Cover'}
+                        alt={game.name || 'Игра'}
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = 'https://placehold.co/600x400/1a1a2a/666?text=No+Cover';
+                        }}
                       />
                     </div>
                     <div className="game-info">
                       <div className="game-header">
-                        <h3 className="game-title">{game.name}</h3>
+                        <h3 className="game-title">{game.name || 'Без названия'}</h3>
                         <div className="platform-badges">
-                          {game.platforms?.includes("PC") && (
-                            <span className="platform-badge">PC</span>
-                          )}
-                          {game.platforms?.includes("Mobile") && (
-                            <span className="platform-badge mobile">Mobile</span>
-                          )}
+                          {Array.isArray(game.platforms) && game.platforms.map(platform => (
+                            <span
+                              key={platform}
+                              className={`platform-badge ${platform.toLowerCase() === 'mobile' ? 'mobile' : ''}`}
+                            >
+                              {platform}
+                            </span>
+                          ))}
                         </div>
                       </div>
-                      <p className="game-desc">{game.about_game}</p>
+                      <p className="game-desc">{game.about_game || 'Описание отсутствует'}</p>
                       <a href={`/game/${game.id}`} className="game-link">
                         Подробнее
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

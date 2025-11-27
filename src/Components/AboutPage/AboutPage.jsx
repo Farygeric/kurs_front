@@ -65,7 +65,6 @@ const departments = [
   }
 ];
 
-// Глобальный компонент иконки для таймлайна
 const TimelineIcon = ({ Icon, isActive }) => (
   <div className={`timeline-icon ${isActive ? 'active' : ''}`}>
     <Icon size={20} />
@@ -81,7 +80,6 @@ export default function AboutPage() {
 
   return (
     <div className="about-page">
-      {/* Hero — только заголовок */}
       <section className="about-hero">
         <div className="container">
           <motion.h1
@@ -96,7 +94,6 @@ export default function AboutPage() {
       </section>
 
       <section className='sections'>
-      {/* Миссия — отдельная секция */}
         <section className="mission-section">
           <div className="container">
             <div className="section-header">
@@ -112,7 +109,6 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Видение — отдельная секция */}
         <section className="vision-section">
           <div className="container">
             <div className="section-header">
@@ -129,7 +125,6 @@ export default function AboutPage() {
         </section>
       </section> 
 
-      {/* История компании — переработанный горизонтальный таймлайн */}
       <section className="history-section">
         <div className="container-team">
           <div className="section-header center">
@@ -166,7 +161,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Команда */}
       <section className="team-section">
         <div className="container-team">
           <h2 className="section-title big-title">Команда</h2>
@@ -200,7 +194,6 @@ export default function AboutPage() {
       </section>
 
 
-      {/* CTA — призыв связаться */}
       <section className="cta-section">
         <div className="container">
           <div className="cta-content">

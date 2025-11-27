@@ -1,26 +1,33 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import './styles/index.css';
 
-import Header from './Components/Header/Header.jsx';
-import Footer from './Components/Footer/Footer.jsx';
+import AdminLayout from './Components/Admin/AdminLayout';
+import AdminLogin from './Components/Admin/AdminLogin';
+import AdminGames from './Components/Admin/AdminGames';
+import AdminVacancies from './Components/Admin/AdminVacancies';
+import AdminApplications from './Components/Admin/AdminApplications';
+import AdminProposals from './Components/Admin/AdminProposals';
+import { AuthProvider } from './Components/Admin/useAuth';
 
-import HomePage from './Components/HomePage/HomePage.jsx';
-import GamesPage from './Components/GamesPage/GamesPage.jsx';
-import GamePage from './Components/GamesPage/GamePage.jsx';
-import AboutPage from './Components/AboutPage/AboutPage.jsx';
-import CareersPage from './Components/CareersPage/CareersPage.jsx';
-import ContactsPage from './Components/ContactsPage/ContactsPage.jsx';
-import AdminPanel from './Components/Admin/Admin.jsx';
+import Header from './Components/Header/Header';
+import Footer from './Components/Footer/Footer';
+import HomePage from './Components/HomePage/HomePage';
+import GamesPage from './Components/GamesPage/GamesPage';
+import GamePage from './Components/GamesPage/GamePage';
+import AboutPage from './Components/AboutPage/AboutPage';
+import CareersPage from './Components/CareersPage/CareersPage';
+import ContactsPage from './Components/ContactsPage/ContactsPage';
+import AdminSettings from './Components/Admin/AdminSettings';
+import AdminAdmins from './Components/Admin/AdminAdmins';
 
 function AppContent() {
   const location = useLocation();
-
-  const showFooterAndHeader = !location.pathname.startsWith('/admin');
+  const showHeaderFooter = !location.pathname.startsWith('/admin');
 
   return (
     <div className="app">
-      {showFooterAndHeader && <Header />}
+      {showHeaderFooter && <Header />}
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -29,10 +36,22 @@ function AppContent() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/careers" element={<CareersPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
-          <Route path="/admin/*" element={<AdminPanel />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminLogin />} />
+            <Route path="games" element={<AdminGames />} />
+            <Route path="vacancies" element={<AdminVacancies />} />
+            <Route path="applications" element={<AdminApplications />} />
+            <Route path="proposals" element={<AdminProposals />} />
+            <Route path="admins" element={<AdminAdmins />} />
+            <Route path="settings" element={<AdminSettings />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Route>
+
         </Routes>
       </main>
-      {showFooterAndHeader && <Footer />}
+      {showHeaderFooter && <Footer />}
     </div>
   );
 }
@@ -40,7 +59,9 @@ function AppContent() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AppContent />
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </BrowserRouter>
   );
 }

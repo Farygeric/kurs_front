@@ -1,7 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
 
 :root {
-  /* Цвета из ТЗ */
   --color-bg: #0f0f1a;
   --color-bg-light: #141424;
   --color-bg-card: #1a1a2a;
@@ -12,7 +11,6 @@
   --color-secondary: #8a2be2;
   --color-accent: #00ff88;
 
-  /* Отступы и размеры */
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;
   --spacing-lg: 1.5rem;
@@ -41,7 +39,6 @@ body {
   padding: 0 3rem;
 }
 
-/* Универсальные кнопки */
 .btn {
   padding: 0.75rem 1.5rem;
   border-radius: 1.5rem;
@@ -50,6 +47,7 @@ body {
   transition: all 0.3s ease;
   border: none;
   font-family: inherit;
+  transition: all 0.5s !important;
 }
 
 .btn-primary {
@@ -58,16 +56,19 @@ body {
 }
 .btn-primary:hover {
   opacity: 0.9;
-  box-shadow: 0 6px 20px rgba(0, 162, 255, 0.4);
+  box-shadow: 0 6px 20px #00A2FF66;
 }
 
 .btn-secondary {
   background: linear-gradient(to right, var(--color-secondary), #6a1cb0);
-  color: white;
+  color: var(--color-text);
+  transition: all 0.5s;
 }
 .btn-secondary:hover {
+  color: var(--color-text) !important;
   opacity: 0.9;
-  box-shadow: 0 6px 20px rgba(138, 43, 226, 0.4);
+  box-shadow: 0 6px 20px #8128d366;
+  transform: translateY(1px);
 }
 
 .btn-hiring {
@@ -79,7 +80,6 @@ body {
   box-shadow: 0 6px 25px rgba(0, 255, 136, 0.5);
 }
 
-/* Анимированная секция — для framer-motion */
 .fade-in {
   opacity: 0;
   transform: translateY(20px);
@@ -90,7 +90,6 @@ body {
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
-/* Адаптивность */
 @media (max-width: 768px) {
   .container {
     padding: 0 1.5rem;
